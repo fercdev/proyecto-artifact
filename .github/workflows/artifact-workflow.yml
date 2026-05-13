@@ -1,0 +1,48 @@
+name: Artifact demo workflow
+
+on:
+  push:
+    branches:
+      - master
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Ejecutar build
+        run: node build.js
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: dist/
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar artefacto
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: deploy-folder/
+
+      - name: Ver contenido descargado
+        run: ls -R deploy-folder
+
+      - name: Simular deploy
+        run: echo "Deploy finalizado con éxito"  
+
